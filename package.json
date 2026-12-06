@@ -1,0 +1,19 @@
+{
+  "name": "web-liquidglass",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Apple's Liquid Glass for the web — React and Vue components on one engine.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/react",
+    "packages/vue"
+  ],
+  "scripts": {
+    "dev:vue": "npm --prefix packages/vue run dev",
+    "dev:react": "npm --prefix packages/react/site run dev",
+    "build:vue": "npm --prefix packages/vue run build",
+    "build:react": "npm --prefix packages/react run build",
+    "test:react": "npm --prefix packages/react test",
+    "typecheck": "npm --prefix packages/vue run typecheck"
+  }
+}

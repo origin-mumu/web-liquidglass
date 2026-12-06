@@ -1,0 +1,50 @@
+{
+  "name": "glisse-vue",
+  "version": "0.1.0",
+  "description": "Apple's Liquid Glass for the web, as Vue components.",
+  "keywords": [
+    "vue",
+    "liquid glass",
+    "glass",
+    "ui",
+    "components"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css",
+    "./src/index.ts",
+    "./dist/glisse-vue.js"
+  ],
+  "main": "./dist/glisse-vue.js",
+  "module": "./dist/glisse-vue.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/glisse-vue.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build && vue-tsc -p tsconfig.build.json",
+    "typecheck": "vue-tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "peerDependencies": {
+    "vue": ">=3.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.8",
+    "vue": "^3.5.22",
+    "vue-tsc": "^3.1.1"
+  }
+}
