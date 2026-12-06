@@ -22,8 +22,8 @@ packages/
 ## 跑起来
 
 ```bash
-# 装依赖（根目录一次装完两个包）
-npm install
+# 装依赖（三个项目各装各的，一条命令跑完）
+npm run install:all
 
 # Vue 版演示站 → http://localhost:5173
 npm run dev:vue
@@ -39,7 +39,7 @@ npm run build:react
 npm run test:react
 ```
 
-也可以进各自的目录跑，`npm install && npm run dev`，效果一样。
+也可以进各自的目录跑，`npm install && npm run dev`，效果一样 —— 每个包都是独立的，互不依赖（没有用 workspaces，npm 处理两个包名相近的 workspace 时会报 `edgesOut`）。
 
 ## 两个版本
 
