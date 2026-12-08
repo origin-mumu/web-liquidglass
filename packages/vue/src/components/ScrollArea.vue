@@ -50,6 +50,7 @@ const viewAttrs = computed(() => {
     :style="rootAttrs.style"
   >
     <div ref="view" v-bind="viewAttrs" class="lg-scroll-view"><slot /></div>
-    <ScrollEdges :view="view" :bar="props.bar != null" :foot="props.foot != null" />
+    <!-- 等 view 挂上再渲染：首次渲染时 ref 还是空的，子组件挂载那一刻拿不到它。 -->
+    <ScrollEdges v-if="view" :view="view" :bar="props.bar != null" :foot="props.foot != null" />
   </div>
 </template>

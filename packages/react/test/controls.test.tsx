@@ -99,13 +99,55 @@ test("Select shows its first choice, says when another is chosen, and submits it
       <Select aria-label="Appearance" name="look" items={looks} onValueChange={onValueChange} />
     </form>,
   );
-  const select = screen.getByRole("combobox", { name: "Appearance" }) as HTMLSelectElement;
-  expect(select.value).toBe("light");
-  expect(select.parentElement!.className).toBe("lg-glass lg-select");
-  fireEvent.change(select, { target: { value: "dark" } });
+  const trigger = screen.getByRole("combobox", { name: "Appearance" }) as HTMLButtonElement;
+  expect(trigger.tagName).toBe("BUTTON");
+  expect(trigger.textContent).toBe("Light");
+  expect(trigger.parentElement!.className).toBe("lg-glass lg-select");
+  expect(form(container)).toEqual({ look: "light" });
+  // Closed, it has no list of its own: the browser's is gone with its select.
+  expect(screen.queryByRole("listbox")).toBeNull();
+
+  fireEvent.click(trigger);
+  expect(trigger.getAttribute("aria-expanded")).toBe("true");
+  expect(screen.getByRole("listbox", { name: "Appearance" }).id).toBe(trigger.getAttribute("aria-controls"));
+  expect(screen.getByRole("option", { name: "Automatic" }).getAttribute("aria-disabled")).toBe("true");
+
+  fireEvent.click(screen.getByRole("option", { name: "Dark" }));
   expect(onValueChange).toHaveBeenCalledExactlyOnceWith("dark");
+  expect(trigger.textContent).toBe("Dark");
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
   expect(form(container)).toEqual({ look: "dark" });
-  expect((screen.getByRole("option", { name: "Automatic" }) as HTMLOptionElement).disabled).toBe(true);
+});
+
+test("Select's list is walked by the keys, opened on the choice, and leaves it as it was on Escape", () => {
+  const onValueChange = vi.fn();
+  render(<Select aria-label="Appearance" items={looks} defaultValue="light" onValueChange={onValueChange} />);
+  const trigger = screen.getByRole("combobox") as HTMLButtonElement;
+  const active = () => document.getElementById(trigger.getAttribute("aria-activedescendant") ?? "")?.textContent ?? null;
+
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  // Opened on the choice, marked.
+  expect(active()).toBe("Light");
+  expect(screen.getByRole("option", { name: "Light" }).getAttribute("aria-selected")).toBe("true");
+  // Round what can be chosen: the disabled one isn't among them.
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  expect(active()).toBe("Dark");
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  expect(active()).toBe("Light");
+  fireEvent.keyDown(trigger, { key: "ArrowUp" });
+  expect(active()).toBe("Dark");
+
+  fireEvent.keyDown(trigger, { key: "Enter" });
+  expect(onValueChange).toHaveBeenLastCalledWith("dark");
+  expect(trigger.textContent).toBe("Dark");
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
+
+  // Opened again and left, the choice it had is the choice it keeps.
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  fireEvent.keyDown(trigger, { key: "Escape" });
+  expect(onValueChange).toHaveBeenCalledOnce();
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
 });
 
 test("Progress says how far along it is, or that it isn't known", () => {
@@ -131,8 +173,9 @@ test("a form's reset puts Select and Stepper back to what they started as, and t
       <Stepper aria-label="Zoom" name="zoom" defaultValue={2} onValueChange={onZoom} />
     </form>,
   );
-  const select = screen.getByRole("combobox") as HTMLSelectElement;
-  fireEvent.change(select, { target: { value: "light" } });
+  const trigger = screen.getByRole("combobox") as HTMLButtonElement;
+  fireEvent.click(trigger);
+  fireEvent.click(screen.getByRole("option", { name: "Light" }));
   fireEvent.click(screen.getByRole("button", { name: "Increase" }));
   expect(form(container)).toEqual({ look: "light", zoom: "3" });
 
@@ -141,7 +184,7 @@ test("a form's reset puts Select and Stepper back to what they started as, and t
     await new Promise((done) => setTimeout(done));
   });
   expect(form(container)).toEqual({ look: "dark", zoom: "2" });
-  expect(select.value).toBe("dark");
+  expect(trigger.textContent).toBe("Dark");
   expect(onLook).toHaveBeenLastCalledWith("dark");
   expect(onZoom).toHaveBeenLastCalledWith(2);
 });

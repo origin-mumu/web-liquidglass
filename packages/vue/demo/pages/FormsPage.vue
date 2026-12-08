@@ -151,7 +151,7 @@ const starts = (item: ComboboxItem, text: string) => item.value.startsWith(text.
     </Preview>
 
     <h2>Select</h2>
-    <p>玻璃上的一枚按钮，弹出其余的选择，像 macOS 的下拉按钮。列表是浏览器自己的 <code>&lt;select&gt;</code>，所以在手机上是系统的，也照常被读屏与表单认。</p>
+    <p>玻璃上的一枚按钮，弹出其余的选择，像 macOS 的下拉按钮。列表是一张会折射身后背景的玻璃卡片，键盘方向键可以走，值照常被表单提交。</p>
 
     <Preview :code="S.select" :height="240">
       <div class="demo-row">

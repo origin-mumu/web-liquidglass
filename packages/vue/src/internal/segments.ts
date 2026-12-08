@@ -117,7 +117,11 @@ export function attach(
   const measure = () => {
     const style = getComputedStyle(bar);
     padding = parseFloat(style.paddingLeft) || 0;
-    slot = (bar.clientWidth - padding - (parseFloat(style.paddingRight) || 0)) / tabs.length;
+    // A tab's own width, or the bar shared out among them where there are no
+    // tabs to read it from: a bar wider than its tabs — a segmented control
+    // stretched by what holds it — has room to spare, and the selection goes
+    // by the tab it's over, not by its share of the track.
+    slot = tabs[0]?.offsetWidth || (bar.clientWidth - padding - (parseFloat(style.paddingRight) || 0)) / tabs.length;
     inset = parseFloat(style.getPropertyValue("--lg-thumb-inset")) || 0;
     width = slot - 2 * inset;
     height = lens.offsetHeight;

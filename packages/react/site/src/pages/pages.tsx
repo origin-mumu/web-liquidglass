@@ -1116,7 +1116,7 @@ const COMPONENTS: Record<string, Doc> = {
   },
   select: {
     title: ["Select", "下拉选择"],
-    lead: ["A button of glass that shows what's chosen, and opens the rest. Its list is the browser's own.", "一个玻璃按钮，显示当前选择，其余选项弹出。列表用的是浏览器自带的。"],
+    lead: ["A button of glass that shows what's chosen, and opens the rest in a list of glass, as a macOS pop-up button does.", "一个玻璃按钮，显示当前选择，其余选项在一张玻璃卡片里弹出，如同 macOS 的下拉按钮。"],
     usage: `import { Select } from "glisse";\n\n<Select aria-label="Appearance" items={[{ value: "auto", label: "Automatic" }]} />`,
     examples: [{ name: "select", without: ["ipad"] }],
     props: [
@@ -1129,7 +1129,7 @@ const COMPONENTS: Record<string, Doc> = {
         type: `"sm" | "md" | "lg"`,
         description: ["How tall it is: 28, 32 or 40 px. With none, its own height, or the size of the Modal it's in.", "它的高度：28、32 或 40 px。不指定时用自身高度，或跟随所在 Modal 的尺寸。"],
       },
-      NATIVE("SelectHTMLAttributes<HTMLSelectElement>"),
+      NATIVE("ButtonHTMLAttributes<HTMLButtonElement>"),
     ],
   },
   progress: {

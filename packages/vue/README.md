@@ -102,11 +102,11 @@ import "glisse-vue/styles.css";
 | `Stepper` | 步进器（自己不显示数字） | `value`、`defaultValue`、`min`、`max`、`step`、`name`、`disabled`、`size` |
 | `Input` | 输入框 | `value`、`defaultValue`、`icon`、`trailing`、`clearable`、`size`、`disabled`、`type` |
 | `SearchField` | 带放大镜与清除按钮的 Input | `icon`、`placeholder`，其余透传给 `Input` |
-| `Select` | 下拉按钮，列表是浏览器自己的 `<select>` | `items`、`value`、`defaultValue`、`disabled`、`name`、`size` |
+| `Select` | 下拉按钮，列表是一张玻璃卡片，值经隐藏域提交 | `items`、`value`、`defaultValue`、`disabled`、`name`、`size` |
 | `Combobox` | 边打字边筛的字段 | `items`、`value`、`defaultValue`、`inputValue`、`filter`、`empty`、`icon`、`size`、`disabled`、`name` |
 | `RadioGroup` | 单选组 | `items`、`value`、`defaultValue`、`name`、`disabled`、`orientation` |
 
-`Input` / `Select` / `Combobox` / `ScrollArea` 是 `inheritAttrs: false` 的：`class` 与 `style` 落在最外层，其余属性落到真正的那一个元素上（`<input>`、`<select>`、滚动的那层）。
+`Input` / `Select` / `Combobox` / `ScrollArea` 是 `inheritAttrs: false` 的：`class` 与 `style` 落在最外层，其余属性落到真正的那一个元素上（`<input>`、`<button>`、滚动的那层）。
 
 ### 选择
 

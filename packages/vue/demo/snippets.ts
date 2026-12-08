@@ -159,7 +159,7 @@ const items = [
 </script>
 
 <template>
-  <!-- 列表是浏览器自己的 select，所以在手机上是系统的 -->
+  <!-- 列表是一张玻璃卡片，弹出在按钮下方或上方 -->
   <Select v-model:value="size" :items="items" />
 </template>`,
 

@@ -925,6 +925,13 @@ button.brand {
 .demo-stack-wide {
   align-items: stretch;
   width: min(100%, 420px);
+  /* 面板比这一列宽时，列自己居中，别贴着左边。 */
+  margin-inline: auto;
+}
+
+/* 分段控件不跟着拉满：它的每段有自己的宽度，居中摆着。 */
+.demo-stack-wide > .lg-segmented {
+  align-self: center;
 }
 .demo-row {
   display: flex;
@@ -998,6 +1005,17 @@ button.brand {
   flex: none;
   width: 16px;
   height: 16px;
+}
+
+/* 侧栏收成一列图标时，这一行只剩人像：名字留着会把 34px 的行撑成竖排。 */
+.lg-sidebar[data-state="collapsed"][data-collapsible="icon"] .demo-account {
+  width: 34px;
+  gap: 0;
+  padding-inline: 8px;
+  overflow: hidden;
+}
+.lg-sidebar[data-state="collapsed"][data-collapsible="icon"] .demo-account span {
+  display: none;
 }
 .demo-inset {
   padding: 16px;

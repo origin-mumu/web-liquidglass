@@ -2,7 +2,7 @@
   --lg-foreground: rgb(0 0 0 / 0.88);
   --lg-muted: rgb(60 60 67 / 0.6);
   --lg-glass: rgb(255 255 255 / 0.6);
-  --lg-sidebar-glass: rgb(227 226 225 / 0.6);
+  --lg-sidebar-glass: rgb(248 248 247 / 0.72);
   --lg-glass-active: rgb(236 236 240 / 0.85);
   --lg-glass-clear: rgb(255 255 255 / 0.14);
   --lg-glass-clear-active: rgb(255 255 255 / 0.28);
@@ -185,7 +185,7 @@
    Chrome and Edge shape corners from 139, and Safari from 27.3; elsewhere
    they stay round. The selector weighs nothing, so a corner-shape set on any
    one thing wins. */
-:where([class^="lg-"], [class*=" lg-"], .lg-input-trailing kbd, .lg-radio input, .lg-stepper button, .lg-select select, .lg-spinner > span),
+:where([class^="lg-"], [class*=" lg-"], .lg-input-trailing kbd, .lg-radio input, .lg-stepper button, .lg-spinner > span),
 :where([class^="lg-"], [class*=" lg-"])::before,
 :where([class^="lg-"], [class*=" lg-"])::after {
   corner-shape: var(--lg-corner-shape, round);
@@ -357,6 +357,9 @@
   font: inherit;
   font-size: var(--lg-control-font, 14px);
   cursor: pointer;
+  /* Its label is one line, as a Mac's button's is: squeezed into a narrow
+     cell it would come apart into stacked characters. */
+  white-space: nowrap;
   /* A long press keeps pressing, as on iOS, rather than selecting the label. */
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -1720,9 +1723,10 @@
   cursor: default;
 }
 
-/* Over the page whatever it's in (see combobox.tsx): a popover, with none
-   of what a browser draws one with. */
-.lg-combobox-card {
+/* Over the page whatever it's in (see combobox.tsx and select.tsx): a
+   popover, with none of what a browser draws one with. */
+.lg-combobox-card,
+.lg-select-card {
   position: fixed;
   inset: auto;
   z-index: 20;
@@ -1737,27 +1741,44 @@
   font-size: 14px;
 }
 
-/* Its glass grows out of the field (see combobox.tsx): down from its top
-   under the field, or up from its bottom over it. */
-/* Its glass and what it lists come out of the field's side of it, at one scale. */
-.lg-combobox-card > .lg-menu-surface {
+/* How much room a list has, and how much it shows before it scrolls: its
+   own, or what the window leaves it (see combobox.tsx and select.tsx). */
+.lg-combobox-card {
+  --lg-list-height: var(--lg-combobox-height, 264px);
+  --lg-list-room: var(--lg-combobox-room, 264px);
+}
+
+.lg-select-card {
+  --lg-list-height: var(--lg-select-height, 264px);
+  --lg-list-room: var(--lg-select-room, 264px);
+}
+
+/* Its glass grows out of the button (see combobox.tsx, select.tsx): down
+   from its top under the button, or up from its bottom over it. */
+/* Its glass and what it lists come out of the button's side of it, at one scale. */
+.lg-combobox-card > .lg-menu-surface,
+.lg-select-card > .lg-menu-surface {
   transform-origin: 50% 0;
 }
 
-.lg-combobox-card[data-side="top"] > .lg-menu-surface {
+.lg-combobox-card[data-side="top"] > .lg-menu-surface,
+.lg-select-card[data-side="top"] > .lg-menu-surface {
   transform-origin: 50% 100%;
 }
 
-.lg-combobox-card[data-side="top"] > .lg-combobox-list {
+.lg-combobox-card[data-side="top"] > .lg-combobox-list,
+.lg-select-card[data-side="top"] > .lg-select-list {
   transform-origin: 50% calc(100% + 6px);
 }
 
-.lg-combobox-card[data-phase="leaving"] {
+.lg-combobox-card[data-phase="leaving"],
+.lg-select-card[data-phase="leaving"] {
   pointer-events: none;
 }
 
 /* Drawn ahead of its first opening (see menu.tsx): too faint to see. */
-.lg-combobox-card[data-phase="ahead"] {
+.lg-combobox-card[data-phase="ahead"],
+.lg-select-card[data-phase="ahead"] {
   opacity: 0.01;
   pointer-events: none;
 }
@@ -1767,34 +1788,34 @@
    scrollbar that ran the card's whole height would end outside the round of
    its corners. An option the keys bring into view stops at the list's edge,
    as far clear of the card's. */
-.lg-combobox-list {
+.lg-combobox-list,
+.lg-select-list {
   position: relative;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  max-height: calc(min(var(--lg-combobox-height, 264px), var(--lg-combobox-room, 264px)) - 12px);
+  max-height: calc(min(var(--lg-list-height, 264px), var(--lg-list-room, 264px)) - 12px);
   margin-block: 6px;
   margin-inline-end: 3px;
   padding-inline: 6px 3px;
   border-radius: 14px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* Where scrollbars always show, a thumb on the glass: no track of the page's colour down the list. */
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent;
   /* The card's top, which its glass comes out of too. */
   transform-origin: 50% -6px;
 }
 
 /* The lit option's plate, a menu's: as wide as an option whatever the
    list's width comes to. */
-.lg-combobox-list > .lg-menu-plate {
+.lg-combobox-list > .lg-menu-plate,
+.lg-select-list > .lg-menu-plate {
   left: auto;
   inset-inline-start: 6px;
   width: calc(100% - 9px);
 }
 
-.lg-combobox-option {
+.lg-combobox-option,
+.lg-select-option {
   position: relative;
   display: flex;
   flex: none;
@@ -1810,18 +1831,21 @@
   -webkit-user-select: none;
 }
 
-.lg-combobox-option > span {
+.lg-combobox-option > span,
+.lg-select-option > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.lg-combobox-option > svg {
+.lg-combobox-option > svg,
+.lg-select-option > svg {
   flex: none;
 }
 
-.lg-combobox-option[aria-disabled="true"] {
+.lg-combobox-option[aria-disabled="true"],
+.lg-select-option[aria-disabled="true"] {
   opacity: 0.38;
   cursor: default;
 }
@@ -1837,7 +1861,8 @@
   }
 
   .lg-menu-card,
-  .lg-combobox-card {
+  .lg-combobox-card,
+  .lg-select-card {
     animation: lg-menu-fade 100ms ease-out;
   }
 }
@@ -2091,6 +2116,15 @@
   justify-self: end;
 }
 
+/* The cross alone is a button as wide as it is tall, a circle, whatever a
+   slot it's given holds: Vue hands a Button its label's slot even when that
+   slot is empty, so it can't tell one from an icon alone (see Button.vue).
+   The class is only on the cross, a `ModalClose` with nothing in it. */
+.lg-button.lg-sheet-close {
+  width: var(--lg-control-size, 40px);
+  padding: 0;
+}
+
 .lg-sheet-close[data-side="near"],
 .lg-sheet-bar:has(> .lg-sheet-action) > .lg-sheet-close {
   grid-column: 1;
@@ -2293,6 +2327,23 @@ button.lg-sheet-handle:focus-visible {
   /* A Mac's sheet: a bar 48 deep, its name in the type of what's under it, bold. */
   min-height: 48px;
   padding: 0 10px;
+}
+
+/* Its close button is 28 deep, as the one in a Mac's panel corner is: the
+   bar is 48 deep and the bar's side padding 10, so a button 40 deep would sit
+   4 from the top and 10 from the side. Centred in the bar, 28 sits as far
+   from the top as from the side, square in its corner. */
+.lg-modal-bar .lg-sheet-close {
+  --lg-control-size: 28px;
+}
+
+/* Its cross is 16 across in the 28 it sits in, as a button's glyph is half
+   the button: a 20 cross would fill it. A glyph given as markup is wrapped
+   in a span of its own (see the end of this sheet). */
+.lg-modal-bar .lg-sheet-close > svg,
+.lg-modal-bar .lg-sheet-close > span > svg {
+  width: 16px;
+  height: 16px;
 }
 
 /* Its name is at the bar's near end, in line with what it holds, as on a
@@ -2502,6 +2553,47 @@ button.lg-sheet-handle:focus-visible {
     rgb(0 0 0 / 0.5) calc(100% - 0.6 * var(--lg-edge-bottom-size)),
     rgb(0 0 0 / 0.4) 100%
   );
+}
+
+/* Scrollers of the glass's own. A browser's bar brings a track of the page's
+   colour down the glass, and arrows and a corner that aren't of it, so the
+   bar is one the glass draws: a slim thumb, rounded and set in from where it
+   lies, in the colour of what's written there, with nothing under it. */
+:is(.lg-scroller, .lg-scroll-view, .lg-modal-body, .lg-dialog-card, .lg-sheet-panel[data-top] .lg-sheet-body, .lg-combobox-list, .lg-select-list, .lg-sidebar-content)::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+/* Nothing behind the thumb either, nor in the corner where two bars meet. */
+:is(.lg-scroller, .lg-scroll-view, .lg-modal-body, .lg-dialog-card, .lg-sheet-panel[data-top] .lg-sheet-body, .lg-combobox-list, .lg-select-list, .lg-sidebar-content)::-webkit-scrollbar-track,
+:is(.lg-scroller, .lg-scroll-view, .lg-modal-body, .lg-dialog-card, .lg-sheet-panel[data-top] .lg-sheet-body, .lg-combobox-list, .lg-select-list, .lg-sidebar-content)::-webkit-scrollbar-corner {
+  background: none;
+}
+
+/* Its border is clear and its colour fills what's inside it: a thumb 4px wide
+   in a bar 10, 3px in from the edge it lies on. */
+:is(.lg-scroller, .lg-scroll-view, .lg-modal-body, .lg-dialog-card, .lg-sheet-panel[data-top] .lg-sheet-body, .lg-combobox-list, .lg-select-list, .lg-sidebar-content)::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background-color: color-mix(in srgb, currentColor 26%, transparent);
+  background-clip: content-box;
+}
+
+:is(.lg-scroller, .lg-scroll-view, .lg-modal-body, .lg-dialog-card, .lg-sheet-panel[data-top] .lg-sheet-body, .lg-combobox-list, .lg-select-list, .lg-sidebar-content)::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+:is(.lg-scroller, .lg-scroll-view, .lg-modal-body, .lg-dialog-card, .lg-sheet-panel[data-top] .lg-sheet-body, .lg-combobox-list, .lg-select-list, .lg-sidebar-content)::-webkit-scrollbar-thumb:active {
+  background-color: color-mix(in srgb, currentColor 54%, transparent);
+}
+
+/* Where a browser draws its bar only by the standard properties, the same
+   thumb of it, thin, with no track. */
+@supports not selector(::-webkit-scrollbar) {
+  :is(.lg-scroller, .lg-scroll-view, .lg-modal-body, .lg-dialog-card, .lg-sheet-panel[data-top] .lg-sheet-body, .lg-combobox-list, .lg-select-list, .lg-sidebar-content) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent;
+  }
 }
 
 /* The view's own scroller would run up under what lies over it and soften
@@ -2885,9 +2977,10 @@ button.lg-sheet-handle:focus-visible {
   border-inline-width: 0;
 }
 
-/* It stays in view down a page that scrolls under it. Its glass is a shade
-   darker than the window's, as a macOS sidebar's is: greyer than a white
-   window, and dimmer than a dark one. */
+/* It stays in view down a page that scrolls under it. In light its glass is
+   nearly closed over the page, an off-white that keeps a busy window behind
+   from tinting it grey; in dark it stays a shade deeper than the window's, as
+   a macOS sidebar's is. */
 .lg-sidebar-panel.lg-glass {
   --lg-blur: 16px;
   background-color: var(--lg-sidebar-glass);
@@ -3009,9 +3102,6 @@ button.lg-sheet-handle:focus-visible {
   padding: 10px;
   overflow: hidden auto;
   overscroll-behavior: contain;
-  /* Where scrollbars always show, a thumb on the glass: no track of the page's colour down the panel. */
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent;
 }
 
 .lg-sidebar-header + .lg-sidebar-content {
@@ -3085,11 +3175,6 @@ button.lg-sheet-handle:focus-visible {
   -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish));
   backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish));
   pointer-events: none;
-}
-
-.lg-sidebar-panel > .lg-scroll-area > .lg-scroller {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent;
 }
 
 /* Their edges draw in with the panel going down to its icons. */
@@ -3838,7 +3923,13 @@ button.lg-sheet-handle:focus-visible {
     0 1px 3px var(--lg-drop);
 }
 
-.lg-select select {
+/* The button of a pop-up button lies on its glass as a field's own text does:
+   the label at the padding's edge, the chevrons at the far one, clear of it. */
+.lg-select-trigger {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
   height: 100%;
   margin: 0;
   padding: 0 36px 0 var(--lg-control-pad, 16px);
@@ -3849,16 +3940,55 @@ button.lg-sheet-handle:focus-visible {
   color: inherit;
   font: inherit;
   font-size: var(--lg-control-font, 14px);
+  text-align: start;
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Every label the list can show sits in the one cell: the button comes out as
+   wide as the widest, as a Mac's pop-up button does, so choosing a shorter one
+   doesn't pull it in and move what stands beside it. */
+.lg-select-values {
+  display: grid;
+  min-width: 0;
+}
+
+.lg-select-values > * {
+  grid-area: 1 / 1;
+}
+
+/* Said and not seen: it's only there for its width, and what it says is a
+   pseudo-element's, so the button's own text is still just its label. */
+.lg-select-ghost {
+  visibility: hidden;
+}
+
+.lg-select-ghost::before {
+  content: attr(data-label);
+}
+
+/* A long label is cut at the chevrons, as a field's text is at its end. */
+.lg-select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lg-select svg {
   position: absolute;
-  right: 12px;
+  top: 50%;
+  inset-inline-end: 12px;
+  translate: 0 -50%;
   color: var(--lg-muted);
   pointer-events: none;
+}
+
+/* Open, the chevrons light with the label: the button is the list's, then. */
+.lg-select[data-open] svg {
+  color: var(--lg-foreground);
 }
 
 /* Tapped, a field whose text is under 16px has iOS zoom the page in on it,
@@ -3866,18 +3996,22 @@ button.lg-sheet-handle:focus-visible {
    17 of its own fields. (Only iOS has -webkit-touch-callout.) */
 @supports (-webkit-touch-callout: none) {
   .lg-input input,
-  .lg-select select {
+  .lg-select-trigger {
     font-size: max(16px, var(--lg-control-font, 14px));
   }
 }
 
-.lg-select:has(select:focus-visible) {
+.lg-select:has(.lg-select-trigger:focus-visible) {
   outline: 2px solid var(--lg-ring);
   outline-offset: 2px;
 }
 
 .lg-select[data-disabled] {
   opacity: 0.4;
+}
+
+.lg-select[data-disabled] .lg-select-trigger {
+  cursor: default;
 }
 
 .lg-progress {
@@ -4048,12 +4182,14 @@ button.lg-sheet-handle:focus-visible {
 
   /* The lit option is told from the rest by the system's own colours, and
      the list from the page by an edge. */
-  .lg-combobox-card {
+  .lg-combobox-card,
+  .lg-select-card {
     border: 1px solid CanvasText;
     background: Canvas;
   }
 
-  .lg-combobox-option[data-active] {
+  .lg-combobox-option[data-active],
+  .lg-select-option[data-active] {
     forced-color-adjust: none;
     color: HighlightText;
     background: Highlight;
